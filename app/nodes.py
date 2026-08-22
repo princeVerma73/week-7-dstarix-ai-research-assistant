@@ -1,16 +1,12 @@
 from app.state import ResearchState
 from llm.model import llm
+from tools.research_tools import research_topic
+
+tools = [research_topic]
+llm_with_tools = llm.bind_tools(tools)
 
 def agent_node(state: ResearchState):
-    question = state["user_query"]
-    response = llm.invoke(
-        f"""
-You are an AI Research Assistant.
-Answer the user's question clearly and concisely.
-User question:
-{question}
-"""
-    )
+    response = llm_with_tools.invoke(state["messages"])
     return {
-        "final_summary": response.content
+        "messages": [response]
     }

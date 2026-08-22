@@ -1,7 +1,6 @@
-from typing import TypedDict
+from typing import Annotated
+from typing_extensions import TypedDict
+from langgraph.graph.message import add_messages
 
-class ResearchState(TypedDict, total=False):
-    user_query: str
-    research_results: list[str]
-    processed_information: str
-    final_summary: str
+class ResearchState(TypedDict):
+    messages: Annotated[list, add_messages]

@@ -4,11 +4,16 @@ def main():
     question = input("Research Question: ")
 
     result = graph.invoke({
-        "user_query": question
+        "messages": [
+            {
+                "role": "user",
+                "content": question
+            }
+        ]
     })
 
     print("\nAI Research Assistant:")
-    print(result["final_summary"])
+    print(result["messages"][-1].content)
 
 if __name__ == "__main__":
     main()
