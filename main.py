@@ -9,11 +9,17 @@ def main():
                 "role": "user",
                 "content": question
             }
-        ]
+        ],
+        "processed_information": "",
+        "final_summary": "",
     })
 
-    print("\nAI Research Assistant:")
-    print(result["messages"][-1].content)
+    print("\n" + "=" * 60)
+    print("AI RESEARCH ASSISTANT")
+    print("=" * 60)
+
+    print("\nFinal Summary:")
+    print(result["final_summary"])
 
 if __name__ == "__main__":
     main()
