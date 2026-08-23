@@ -16,24 +16,35 @@ tavily_client = TavilyClient(
 def research_topic(query: str) -> str:
     """Search the web for relevant information about a research topic."""
 
-    response = tavily_client.search(
-        query=query,
-        search_depth="basic",
-        max_results=5
-    )
-
-    results = response.get("results", [])
-
-    if not results:
-        return json.dumps([])
-
-    structured_results = []
-
-    for result in results:
-        structured_results.append({
-            "title": result.get("title", ""),
-            "content": result.get("content", ""),
-            "url": result.get("url", "")
+    if not os.getenv("TAVILY_API_KEY"):
+        return json.dumps({
+            "error": "TAVILY_API_KEY is not configured."
         })
 
-    return json.dumps(structured_results)
+    try:
+        response = tavily_client.search(
+            query=query,
+            search_depth="basic",
+            max_results=5
+        )
+
+        results = response.get("results", [])
+
+        if not results:
+            return json.dumps([])
+
+        structured_results = []
+
+        for result in results:
+            structured_results.append({
+                "title": result.get("title", ""),
+                "content": result.get("content", ""),
+                "url": result.get("url", "")
+            })
+
+        return json.dumps(structured_results)
+
+    except Exception as e:
+        return json.dumps({
+            "error": f"Research search failed: {str(e)}"
+        })

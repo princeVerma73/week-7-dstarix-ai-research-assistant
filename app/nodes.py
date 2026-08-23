@@ -9,6 +9,7 @@ tools = [research_topic]
 
 llm_with_tools = llm.bind_tools(tools)
 
+
 def query_rewriter_node(state: ResearchState):
     user_question = ""
 
@@ -35,11 +36,19 @@ Rules:
 - Do not provide an answer.
 """
 
-    response = llm.invoke(prompt)
+    try:
+        response = llm.invoke(prompt)
 
-    return {
-        "search_query": response.content.strip()
-    }
+        return {
+            "search_query": response.content.strip()
+        }
+
+    except Exception:
+        # If query rewriting fails, use the user's original question
+        return {
+            "search_query": user_question
+        }
+
 
 def agent_node(state: ResearchState):
     search_query = state.get("search_query", "")
@@ -63,11 +72,17 @@ When using the research tool, use this optimized query.
         }
     ] + state["messages"]
 
-    response = llm_with_tools.invoke(messages)
+    try:
+        response = llm_with_tools.invoke(messages)
 
-    return {
-        "messages": [response]
-    }
+        return {
+            "messages": [response]
+        }
+
+    except Exception:
+        return {
+            "messages": []
+        }
 
 
 def process_research_node(state: ResearchState):
@@ -75,8 +90,16 @@ def process_research_node(state: ResearchState):
 
     for message in state["messages"]:
         if getattr(message, "type", None) == "tool":
+
             try:
                 results = json.loads(message.content)
+
+                # Handle errors returned by the research tool
+                if isinstance(results, dict) and "error" in results:
+                    return {
+                        "research_results": [],
+                        "processed_information": results["error"]
+                    }
 
                 if isinstance(results, list):
                     research_results.extend(results)
@@ -87,7 +110,9 @@ def process_research_node(state: ResearchState):
     if not research_results:
         return {
             "research_results": [],
-            "processed_information": "No useful research information was retrieved."
+            "processed_information": (
+                "No useful research information was retrieved."
+            )
         }
 
     processed_parts = []
@@ -146,8 +171,16 @@ Instructions:
 - Do not unnecessarily repeat the previous answer.
 """
 
-    response = llm.invoke(prompt)
+    try:
+        response = llm.invoke(prompt)
 
-    return {
-        "final_summary": response.content
-    }
+        return {
+            "final_summary": response.content
+        }
+
+    except Exception:
+        return {
+            "final_summary": (
+                "Sorry, I was unable to generate the research summary."
+            )
+        }
