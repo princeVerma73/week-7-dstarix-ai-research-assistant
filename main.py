@@ -10,6 +10,7 @@ def main():
                 "content": question
             }
         ],
+        "research_results": [],
         "processed_information": "",
         "final_summary": "",
     })
@@ -20,6 +21,16 @@ def main():
 
     print("\nFinal Summary:")
     print(result["final_summary"])
+
+    if result["research_results"]:
+        print("\nSources:")
+
+        for index, source in enumerate(
+            result["research_results"],
+            start=1
+        ):
+            print(f"{index}. {source['title']}")
+            print(f"   {source['url']}")
 
 if __name__ == "__main__":
     main()

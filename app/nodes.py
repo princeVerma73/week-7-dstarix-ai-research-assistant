@@ -1,9 +1,14 @@
+import json
+
 from app.state import ResearchState
 from llm.model import llm
 from tools.research_tools import research_topic
 
+
 tools = [research_topic]
+
 llm_with_tools = llm.bind_tools(tools)
+
 
 def agent_node(state: ResearchState):
     response = llm_with_tools.invoke(state["messages"])
@@ -12,43 +17,68 @@ def agent_node(state: ResearchState):
         "messages": [response]
     }
 
+
 def process_research_node(state: ResearchState):
-    tool_results = []
+    research_results = []
 
     for message in state["messages"]:
         if getattr(message, "type", None) == "tool":
-            tool_results.append(message.content)
+            try:
+                results = json.loads(message.content)
 
-    if not tool_results:
+                if isinstance(results, list):
+                    research_results.extend(results)
+
+            except json.JSONDecodeError:
+                continue
+
+    if not research_results:
         return {
-            "processed_information": "No research information was retrieved."
+            "research_results": [],
+            "processed_information": "No useful research information was retrieved."
         }
 
-    processed_information = "\n\n".join(tool_results)
+    processed_parts = []
+
+    for index, result in enumerate(research_results, start=1):
+        title = result.get("title", "")
+        content = result.get("content", "")
+        url = result.get("url", "")
+
+        processed_parts.append(
+            f"Source {index}\n"
+            f"Title: {title}\n"
+            f"Content: {content}\n"
+            f"URL: {url}"
+        )
+
+    processed_information = "\n\n".join(processed_parts)
 
     return {
+        "research_results": research_results,
         "processed_information": processed_information
     }
+
 
 def summarize_node(state: ResearchState):
     prompt = f"""
 You are an AI Research Assistant.
 
-Generate a clear and concise research summary based ONLY on
-the information retrieved by the research tool.
-
-Retrieved information:
-{state["processed_information"]}
-
-Requirements:
-- Give a clear answer to the user's question.
-- Focus on the most relevant information.
-- Remove unnecessary repetition.
-- Do not invent facts that are not present in the retrieved information.
-- Mention important sources when available.
+Answer the user's question using ONLY the retrieved research
+information below.
 
 User question:
 {state["messages"][0].content}
+
+Retrieved research:
+{state["processed_information"]}
+
+Instructions:
+- Give a clear and concise summary.
+- Focus on information relevant to the question.
+- Do not invent facts.
+- Avoid unnecessary repetition.
+- Use the retrieved sources as evidence.
 """
 
     response = llm.invoke(prompt)
