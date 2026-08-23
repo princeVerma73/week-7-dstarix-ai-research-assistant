@@ -35,7 +35,8 @@ def main():
     },
     config=config
 )
-
+        # print("\nOptimized Search Query:")
+        # print(result["search_query"])
         print("\nAI Research Assistant:")
         print(result["final_summary"])
 
