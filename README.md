@@ -16,10 +16,7 @@ The project demonstrates agent-based workflows, tool calling, query rewriting, c
 - Structured research result processing
 - AI-generated research summaries
 - Source attribution with URLs
-- Basic conversation memory using LangGraph checkpointing
 - Error handling for research and LLM failures
-- Local evaluation tests for research processing
-
 ---
 
 ## Architecture
@@ -92,7 +89,6 @@ The current implementation uses `InMemorySaver`, so conversation memory is avail
 - LangChain
 - Google Gemini
 - Tavily Search
-- python-dotenv
 
 ---
 
@@ -292,4 +288,4 @@ This project was developed as part of the **DStarix Generative AI Internship —
 
 ## Author
 
-**Prince Verma**
+**Prince Kumar**
