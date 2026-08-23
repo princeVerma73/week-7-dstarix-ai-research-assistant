@@ -1,5 +1,6 @@
 from langgraph.graph import StateGraph, START, END
 from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.checkpoint.memory import InMemorySaver
 
 from app.state import ResearchState
 from app.nodes import (
@@ -41,4 +42,9 @@ builder.add_edge("process", "summarize")
 
 builder.add_edge("summarize", END)
 
-graph = builder.compile()
+# graph = builder.compile() 
+# from imported memory so
+checkpointer = InMemorySaver()
+graph = builder.compile(
+    checkpointer=checkpointer
+)

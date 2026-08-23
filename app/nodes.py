@@ -10,19 +10,25 @@ tools = [research_topic]
 llm_with_tools = llm.bind_tools(tools)
 
 def query_rewriter_node(state: ResearchState):
-    user_question = state["messages"][0].content
+    user_question = ""
+
+    for message in reversed(state["messages"]):
+        if getattr(message, "type", None) == "human":
+            user_question = message.content
+            break
 
     prompt = f"""
 You are a search query optimizer for an AI Research Assistant.
 
-Convert the user's question into a clear and specific web
-search query that will help retrieve accurate information.
+Convert the user's latest question into a clear and specific
+web search query.
 
-User question:
+User's latest question:
 {user_question}
 
 Rules:
 - Keep the original meaning.
+- Use previous conversation context when helpful.
 - Add useful keywords when necessary.
 - Make the query specific.
 - Return ONLY the optimized search query.
@@ -107,24 +113,37 @@ def process_research_node(state: ResearchState):
 
 
 def summarize_node(state: ResearchState):
+    latest_question = ""
+
+    for message in reversed(state["messages"]):
+        if getattr(message, "type", None) == "human":
+            latest_question = message.content
+            break
+
+    processed_information = state.get(
+        "processed_information",
+        ""
+    )
+
     prompt = f"""
 You are an AI Research Assistant.
 
-Answer the user's question using ONLY the retrieved research
-information below.
+Answer the user's latest question using the conversation
+context and available research information.
 
-User question:
-{state["messages"][0].content}
+Latest user question:
+{latest_question}
 
-Retrieved research:
-{state["processed_information"]}
+Available research information:
+{processed_information}
 
 Instructions:
-- Give a clear and concise summary.
-- Focus on information relevant to the question.
+- Understand references such as "it", "its", "they", etc.
+  using the previous conversation.
+- If relevant research information is available, use it.
 - Do not invent facts.
-- Avoid unnecessary repetition.
-- Use the retrieved sources as evidence.
+- Give a clear and concise answer.
+- Do not unnecessarily repeat the previous answer.
 """
 
     response = llm.invoke(prompt)
