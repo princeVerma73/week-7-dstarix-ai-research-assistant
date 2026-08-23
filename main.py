@@ -15,6 +15,10 @@ def main():
         "final_summary": "",
     })
 
+    # Temporary debug output
+    print("\nOptimized Search Query:")
+    print(result["search_query"])
+
     print("\n" + "=" * 60)
     print("AI RESEARCH ASSISTANT")
     print("=" * 60)

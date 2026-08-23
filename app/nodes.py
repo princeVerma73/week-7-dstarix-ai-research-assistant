@@ -9,9 +9,55 @@ tools = [research_topic]
 
 llm_with_tools = llm.bind_tools(tools)
 
+def query_rewriter_node(state: ResearchState):
+    user_question = state["messages"][0].content
+
+    prompt = f"""
+You are a search query optimizer for an AI Research Assistant.
+
+Convert the user's question into a clear and specific web
+search query that will help retrieve accurate information.
+
+User question:
+{user_question}
+
+Rules:
+- Keep the original meaning.
+- Add useful keywords when necessary.
+- Make the query specific.
+- Return ONLY the optimized search query.
+- Do not provide an answer.
+"""
+
+    response = llm.invoke(prompt)
+
+    return {
+        "search_query": response.content.strip()
+    }
 
 def agent_node(state: ResearchState):
-    response = llm_with_tools.invoke(state["messages"])
+    search_query = state.get("search_query", "")
+
+    system_message = f"""
+You are an AI Research Assistant.
+
+Use the research_topic tool when web research is required.
+
+The optimized search query prepared for research is:
+
+{search_query}
+
+When using the research tool, use this optimized query.
+"""
+
+    messages = [
+        {
+            "role": "system",
+            "content": system_message
+        }
+    ] + state["messages"]
+
+    response = llm_with_tools.invoke(messages)
 
     return {
         "messages": [response]
